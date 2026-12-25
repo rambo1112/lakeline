@@ -1,0 +1,6 @@
+target/
+dist/
+Lakeline-Windows.zip
+.env
+.env.*
+*.log

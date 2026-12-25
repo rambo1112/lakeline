@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: lakeline
+    runtime: rust
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: bash tools/render-build.sh
+    startCommand: ./target/release/server
+    healthCheckPath: /

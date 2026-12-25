@@ -1,0 +1,77 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Lakeline — Lake Orin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body,html{margin:0;height:100%;overflow:hidden;background:#0b1b22;color:#fafaf6;font:16px Arial,sans-serif}
+canvas{display:block;outline:none;width:100%;height:100%}
+main{position:fixed;inset:0;z-index:3;padding:6vh 6vw;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(100deg,#071319fa,#071319dc 25%,#07131915 68%),linear-gradient(0deg,#071319b0,transparent 25%)}
+header,footer,.row{display:flex;align-items:center;gap:15px}header,small,footer,label,#status{font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+header svg{width:70px}header span{margin-left:auto}small,#status,b{color:#ffca59}
+h1{font-size:clamp(58px,7vw,132px);letter-spacing:-.065em;font-style:italic;font-weight:1000;margin:0 0 12px -6px;line-height:1}
+section{width:min(395px,42vw)}p{color:#d9e2e2;line-height:1.5;margin:10px 0 25px}
+button,input,select{color:white;font:600 16px Arial;border:1px solid #ffffff47;background:#10232ddd;padding:14px;min-width:0;flex:1}
+button{cursor:pointer;display:flex;justify-content:space-between;gap:14px}button:hover,button:focus-visible,select:focus,input:focus{outline:2px solid #ffca59;outline-offset:2px}
+.primary{background:#ffca59;color:#14222a;border-color:transparent}label{display:block;margin:26px 0 10px;color:#c2d2d5}
+footer{font-size:11px;flex-wrap:wrap}footer b{margin-right:-8px}#status{margin-top:12px;min-height:16px;letter-spacing:1px}
+#share{position:fixed;top:24px;right:24px;z-index:2;font-size:14px}
+[hidden]{display:none}fieldset{padding:0;border:0;margin:0}fieldset:disabled{opacity:.55}
+@media(max-height:620px){main{padding:3vh 5vw}p{margin:5px 0}label{margin:12px 0}h1{font-size:54px}}
+#speed{position:fixed;z-index:1;inset:0;pointer-events:none;opacity:0;backdrop-filter:blur(3px);mask-image:radial-gradient(ellipse at center,transparent 48%,black 91%,transparent 117%)}
+@media(prefers-reduced-motion:reduce){#speed{display:none}}
+</style>
+<body>
+<div id="speed"></div>
+<main>
+<header><svg viewBox="0 0 82 36" fill="#ffca59"><path d="M0 32 25 3H37L19 24H37L30 32ZM36 32 61 3H73L55 24H81L74 32Z"/></svg> LAKELINE <span>01 &nbsp; / &nbsp; LAKE ORIN</span></header>
+<section>
+<small>Alpine sprint &nbsp; / &nbsp; 3.75 km</small>
+<h1>LAKELINE</h1>
+<p>Follow the shoreline through the pines and across the Orin cable bridge.</p>
+<fieldset disabled>
+<div class="row"><button class="primary" id="drive">Free drive <span>↗</span></button><button id="race">Solo race <span>→</span></button></div>
+<form><label for="name">Multiplayer &nbsp; / &nbsp; 2–6 drivers</label>
+<div class="row"><input id="name" placeholder="Nickname" required pattern="[a-zA-Z0-9]{1,12}" maxlength="12" title="Use letters and numbers"><button id="room">Create room</button></div></form>
+</fieldset><div id="status" role="status">Loading the pass…</div>
+</section>
+<footer><b>WASD</b> Drive <b>C</b> Camera <b>Tab</b> Design <b>1 2 3</b> Easy · Medium · Hard <b>T</b> Traffic <b>Esc</b> Pause</footer>
+</main>
+<button hidden id="share">Copy invite link</button>
+<script type="module">
+import init from './client.js';
+const $ = s=>document.querySelector(s), url=new URL(location.href);
+const room=url.searchParams.get('room')?.match(/^[0-9]{6}$/)?.[0];
+if(room) $('#room').textContent='Join '+room;
+function play(mode){
+ window.lakelineMode=mode;
+ $('main').remove();
+ $('canvas').focus();
+}
+$('#drive').onclick=()=>play('drive');
+$('#race').onclick=()=>play('race');
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const id=room||String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+ history.replaceState(null,'','?room='+id);
+ $('#share').hidden=false;
+ play(id+'/'+$('#name').value);
+};
+$('#share').onclick=async function(){
+ try{await navigator.clipboard.writeText(location.href);this.textContent='Link copied'}
+ catch{this.textContent='Copy URL from address bar'}
+ setTimeout(()=>{this.textContent='Copy invite link';$('canvas').focus()},2200);
+};
+window.addEventListener('keydown',e=>{
+ if(!window.lakelineMode)e.stopPropagation();
+ else if(e.key==='Tab'||e.key.startsWith('Arrow'))e.preventDefault();
+},true);
+const speed=$('#speed');
+let blur=0;
+window.lakelineSpeed=f=>{const step=Math.round(f*12);if(step!==blur){blur=step;speed.style.opacity=step/16}};
+window.lakelineReady=()=>{$('fieldset').disabled=false;$('#status').textContent='';$('#drive').focus()};
+function failed(){if($('#status')&&$('fieldset').disabled)$('#status').textContent='Game failed to load. Check WebGL 2 and refresh.'}
+window.addEventListener('error',failed);
+init().catch(e=>{if(!String(e).includes('Using exceptions for control flow'))failed()});
+</script>
+</body></html>

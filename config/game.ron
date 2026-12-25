@@ -1,0 +1,15 @@
+(
+  car: (engine: 14.0, max_speed: 70.0, brake: 28.0, drag: 0.6, grip: 8.0,
+        turn_rate: 1.9, turn_falloff: 45.0, steer_response: 6.0),
+  bots: [ // easy, medium, hard. lift: easing off in bends. aggression: chance of pushing through
+    (speed: 0.55, lift: 110.0, decel: 8.0, aggression: 0.04),
+    (speed: 0.68, lift: 85.0, decel: 12.0, aggression: 0.08),
+    (speed: 0.80, lift: 60.0, decel: 16.0, aggression: 0.15),
+  ],
+  // Spacing in metres per lane
+  traffic: (gap: 65.0, heavy_gap: 32.0, speed: 18.0, oncoming_speed: 16.0),
+  track: (half_width: 6.0, points: [
+    (0,0,0), (0,0,105), (-33,2,240), (0,0,380), (60,4,740), (40,8,1120), (-70,12,1460), (-50,14,1840),
+    (50,14,2180), (110,10,2560), (20,6,2900), (-60,4,3260), (0,2,3600), (0,2,3900),
+  ]),
+)
